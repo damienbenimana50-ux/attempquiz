@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PlacementLog | TVET attachment logbook</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header>
+      <div>
+        <p class="eyebrow">ITLBT801 practical exam DApp</p>
+        <h1>PlacementLog</h1>
+        <p class="lede">
+          Shared industrial-attachment logbook for the college, the host company and the student.
+          Names stay off-chain. The chain stores hashes, roles and status.
+        </p>
+      </div>
+      <button id="connectBtn" type="button">Connect wallet</button>
+    </header>
+
+    <p id="connectionBadge" class="badge disconnected">Not connected</p>
+
+    <section class="status-grid">
+      <article>
+        <h2>System</h2>
+        <p id="systemStatus">Checking…</p>
+      </article>
+      <article>
+        <h2>Wallet</h2>
+        <p id="walletStatus">Not connected</p>
+      </article>
+      <article>
+        <h2>Network</h2>
+        <p id="networkStatus">Unknown</p>
+      </article>
+      <article>
+        <h2>Contract</h2>
+        <p id="contractStatus">Not loaded</p>
+      </article>
+    </section>
+
+    <p id="banner" class="banner" hidden></p>
+
+    <section class="guide">
+      <h2>How to test with MetaMask</h2>
+      <p>Keep the network on <strong>Hardhat Local</strong>. Switch accounts in the MetaMask side panel. If the footer says <strong>Not connected</strong>, click <strong>Connect</strong> there, then click <strong>Connect wallet</strong> on this page.</p>
+      <ol>
+        <li><strong>Account 1</strong> is the college admin. Connect it, then register the placement.</li>
+        <li><strong>Account 2</strong> is the student. Connect it, then submit the daily log.</li>
+        <li><strong>Account 3</strong> is the supervisor. Connect it, then confirm the log.</li>
+        <li><strong>Account 4</strong> is the assessor. Connect it, then approve the placement.</li>
+        <li>Load history with placement ID 1 to see the on-chain result.</li>
+      </ol>
+      <p id="roleHint" class="role-hint">Current role: connect a wallet to see which step you can do.</p>
+    </section>
+
+    <main>
+      <section>
+        <h2>1. College admin registers a placement</h2>
+        <p>Use MetaMask <strong>Account 1</strong> (college admin). The student, supervisor and assessor wallets below match Accounts 2, 3 and 4.</p>
+        <form id="registerForm" class="form-grid">
+          <label>Student ID hash source <input name="studentId" value="BTI-2026-0460" required /></label>
+          <label>Student wallet (Account 2) <input name="student" value="0x2C6D1C5A492FE594F5deD51b63060b5E9FEDFF67" required /></label>
+          <label>Supervisor wallet (Account 3) <input name="supervisor" value="0x6E03CC091D73CC59eD9e133FF4e5cad225E22891" required /></label>
+          <label>Assessor wallet (Account 4) <input name="assessor" value="0x7321aF87B0C8D3F7FfA9bF851766F9f65751BAD5" required /></label>
+          <label>Start day <input name="startDay" type="number" value="20270105" required /></label>
+          <label>End day <input name="endDay" type="number" value="20270130" required /></label>
+          <button type="submit">Register placement</button>
+        </form>
+      </section>
+
+      <section>
+        <h2>2. Student submits a daily log</h2>
+        <p>Switch MetaMask to <strong>Account 2</strong>, click Connect wallet, then submit.</p>
+        <form id="submitForm" class="form-grid">
+          <label>Placement ID <input name="placementId" type="number" value="1" required /></label>
+          <label>Day <input name="day" type="number" value="20270105" required /></label>
+          <label class="wide">Work done <textarea name="content" rows="3" required>Installed a LAN switch and labelled the ports.</textarea></label>
+          <button type="submit">Submit log</button>
+        </form>
+      </section>
+
+      <section>
+        <h2>3. Supervisor confirms or disputes</h2>
+        <p>Switch MetaMask to <strong>Account 3</strong>, click Connect wallet, then confirm log 1.</p>
+        <form id="reviewForm" class="form-grid">
+          <label>Log ID <input name="logId" type="number" value="1" required /></label>
+          <label class="wide">Dispute reason <input name="reason" placeholder="Hours do not match the workshop register" /></label>
+          <div class="row">
+            <button type="submit" data-action="confirm">Confirm log</button>
+            <button type="submit" data-action="dispute" class="secondary">Dispute log</button>
+          </div>
+        </form>
+      </section>
+
+      <section>
+        <h2>4. Student replaces a disputed log</h2>
+        <p>Only needed if the supervisor disputed the log. Use <strong>Account 2</strong>.</p>
+        <form id="replaceForm" class="form-grid">
+          <label>Disputed log ID <input name="logId" type="number" value="1" required /></label>
+          <label class="wide">Corrected work <textarea name="content" rows="3" required>Corrected: 6 hours on network cabling.</textarea></label>
+          <button type="submit">Replace disputed log</button>
+        </form>
+      </section>
+
+      <section>
+        <h2>5. College assessor approves the placement</h2>
+        <p>Switch MetaMask to <strong>Account 4</strong>, click Connect wallet, then approve placement 1. Every submitted log must already be confirmed.</p>
+        <form id="approveForm" class="form-grid">
+          <label>Placement ID <input name="placementId" type="number" value="1" required /></label>
+          <button type="submit">Approve placement</button>
+        </form>
+      </section>
+
+      <section>
+        <h2>Verify a placement</h2>
+        <form id="lookupForm" class="form-grid">
+          <label>Placement ID <input name="placementId" type="number" value="1" required /></label>
+          <button type="submit">Load history</button>
+        </form>
+        <pre id="historyView">No placement loaded yet.</pre>
+      </section>
+
+      <section>
+        <h2>Recent contract events</h2>
+        <ul id="eventList"></ul>
+      </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.5/dist/ethers.umd.min.js"></script>
+    <script src="./app.js?v=roles"></script>
+  </body>
+</html>
