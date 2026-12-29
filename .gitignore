@@ -1,0 +1,14 @@
+node_modules
+dist
+artifacts
+cache
+types
+coverage
+.env
+.env.*
+!.env.example
+frontend/contract.json
+.DS_Store
+exam/answers.json
+exam/PlacementLog_Report_BenimanaDamien.pdf
+exam/report.html
